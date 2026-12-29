@@ -77,3 +77,33 @@ db.call_logs.find({ human_handoff: true }).sort({ created_at: -1 })
 
 - Burning smell, smoke or sparks: the caller gets safety instructions at once, without waiting for the AI model, and the case is marked for a human.
 - "Do not call": the call ends and the request is recorded.
+
+## Setup
+
+    pip install -r requirements.txt
+
+    # Copy to .env and fill in your values:
+    GEMINI_API_KEY=your_gemini_api_key
+    DATABASE_URL=postgresql://user:password@localhost:5432/voice_agent
+    MONGODB_URI=mongodb://localhost:27017/voice_agent
+    PUBLIC_BASE_URL=https://<your-ngrok-url>
+    LANGSMITH_TRACING=true
+    LANGSMITH_ENDPOINT=https://aws.api.smith.langchain.com
+    LANGSMITH_API_KEY=your_langsmith_api_key
+    LANGSMITH_PROJECT=voice-agent
+
+    # 1. Start PostgreSQL (enable pgvector) and MongoDB
+    CREATE EXTENSION IF NOT EXISTS vector;
+
+    # 2. Start the FastAPI server
+    uvicorn api:app_api --host 0.0.0.0 --port 8000 --reload
+
+    # 3. Expose local server with ngrok (new terminal)
+    ngrok http 8000
+
+    # 4. Set Twilio Voice Webhook (HTTP POST) to:
+    https://<your-ngrok-url>/voice/inbound
+
+    # 5. Run automated tests (8 cases)
+    python runtestcases.py
+
